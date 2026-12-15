@@ -2,8 +2,6 @@
 
 ## Task 5: the monitoring signal
 
-<!-- Replace this line with one sentence naming the signal your alarm or panel
-     watches, and what it would have told you about the broken Deployment in
-     Task 2 had it existed beforehand. -->
+The application health metric would have shown that the application was unavailable when the broken deployment prevented the pods from becoming ready.
 
-TODO
+I chose a threshold below 1 for two consecutive five-minute periods because 0 indicates a failed health check, and two periods help prevent alerts from temporary interruptions.

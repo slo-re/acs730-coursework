@@ -1,0 +1,33 @@
+name: Final Practice Monitoring
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: self-hosted
+    timeout-minutes: 2
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Publish application health
+        run: |
+          healthy=0
+          if curl -fsS --max-time 5 http://localhost:30080/healthz; then
+            healthy=1
+          fi
+          aws cloudwatch put-metric-data \
+            --namespace ACS730/FinalPractice \
+            --metric-name ApplicationHealthy \
+            --value "$healthy" \
+            --unit Count
