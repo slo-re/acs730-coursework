@@ -1,0 +1,82 @@
+
+======================================================
+tfsec is joining the Trivy family
+
+tfsec will continue to remain available 
+for the time being, although our engineering 
+attention will be directed at Trivy going forward.
+
+You can read more here: 
+https://github.com/aquasecurity/tfsec/discussions/1994
+======================================================
+
+[0m[3mResult #1[0m [0m[1m[31mCRITICAL[39m[0m[39m[0m [1mSecurity group rule allows ingress from public internet.[0m [2m[0m
+[0m[0m[90m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mmain.tf[3m[2m:83
+[0m[0m[90m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[90m   73  [0m[0m  [0m[38;5;33mresource[0m [38;5;37m"aws_security_group"[0m [38;5;37m"app"[0m {[0m
+[0m[90m   ..  [0m
+[0m[31m   83  [0m[0m[31m[[39m[0m[0m [0m    [38;5;245mcidr_blocks[0m = [[38;5;37m"0.0.0.0/0"[0m][0m
+[0m[90m   ..  [0m
+[0m[90m   97  [0m[0m  }[0m
+[0m[90m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-ec2-no-public-ingress-sgr
+[0m[0m  [2m    Impact[0m Your port exposed to the internet
+[0m[0m  [2mResolution[0m Set a more restrictive cidr range
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/ec2/no-public-ingress-sgr/[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule#cidr_blocks[0m[0m
+[90m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m[3mResult #2[0m [0m[33mMEDIUM[39m[0m [1mVPC Flow Logs is not enabled for VPC [0m [2m[0m
+[0m[0m[90m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mmain.tf[2m[3m:52-60
+[0m[0m[90m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[31m   52  [0m[0m [0m[0m [38;5;33mresource[0m [38;5;37m"aws_vpc"[0m [38;5;37m"app"[0m {[0m
+[0m[31m   53  [0m[0m [0m[0m   [38;5;245mcidr_block[0m           = [38;5;33mvar[0m.vpc_cidr[0m
+[0m[31m   54  [0m[0m [0m[0m   [38;5;245menable_dns_support[0m   = [38;5;166mtrue[0m
+[0m[31m   55  [0m[0m [0m[0m [0m  [38;5;245menable_dns_hostnames[0m = [38;5;166mtrue[0m
+[0m[31m   56  [0m[0m [0m[0m [0m[0m
+[0m[31m   57  [0m[0m [0m[0m   [38;5;245mtags[0m =[38;5;33m merge[0m(local.common_tags, {[0m
+[0m[31m   58  [0m[0m [0m[0m     [38;5;245mName[0m = [38;5;37m"[0m[38;5;37m${[0m[38;5;33mvar[0m.project[38;5;37m}[0m[38;5;37m-vpc"[0m
+[0m[31m   59  [0m[0m [0m[0m [0m  })[0m
+[0m[31m   60  [0m[0m [0m[0m }[0m
+[0m[90m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-ec2-require-vpc-flow-logs-for-all-vpcs
+[0m[0m  [2m    Impact[0m Without VPC flow logs, you risk not having enough information about network traffic flow to investigate incidents or identify security issues.
+[0m[0m  [2mResolution[0m Enable flow logs for VPC
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/ec2/require-vpc-flow-logs-for-all-vpcs/[0m[0m
+[90m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m  [1mtimings[0m
+  ──────────────────────────────────────────
+[0m[0m  [2mdisk i/o            [0m 24.753µs
+[0m[0m  [2mparsing             [0m 10.007694ms
+[0m[0m  [2madaptation          [0m 7.100562ms
+[0m[0m  [2mchecks              [0m 17.507329ms
+[0m[0m  [2mtotal               [0m 34.640338ms
+[0m
+[0m  [1mcounts[0m
+  ──────────────────────────────────────────
+[0m[0m  [2mmodules downloaded  [0m 0
+[0m[0m  [2mmodules processed   [0m 1
+[0m[0m  [2mblocks processed    [0m 12
+[0m[0m  [2mfiles read          [0m 1
+[0m
+[0m  [1mresults[0m
+  ──────────────────────────────────────────
+[0m[0m  [2mpassed              [0m 5
+[0m[0m  [2mignored             [0m 0
+[0m[0m  [2mcritical            [0m 1
+[0m[0m  [2mhigh                [0m 0
+[0m[0m  [2mmedium              [0m 1
+[0m[0m  [2mlow                 [0m 0
+[0m
+[0m  [31m[1m5 passed, 2 potential problem(s) detected.
+
+[0m
