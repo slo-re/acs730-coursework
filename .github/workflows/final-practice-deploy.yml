@@ -68,10 +68,8 @@ jobs:
 
       - name: Apply manifests
         run: |
-          kubectl apply -f final-practice/k8s/configmap.yaml
-          kubectl apply -f final-practice/k8s/service.yaml
-          CURRENT_IMAGE=$(kubectl -n "$NS" get deployment acs730-web -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || true)
-          kubectl set image --local -f final-practice/k8s/deployment.yaml "web=${CURRENT_IMAGE:-$IMAGE}" -o yaml | kubectl apply -f -namespace.yaml
+          set -o pipefail
+          kubectl apply -f final-practice/k8s/namespace.yaml
           kubectl apply -f final-practice/k8s/configmap.yaml
           kubectl apply -f final-practice/k8s/service.yaml
           CURRENT_IMAGE=$(kubectl -n "$NS" get deployment acs730-web -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || true)
