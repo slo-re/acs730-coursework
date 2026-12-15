@@ -1,0 +1,3 @@
+NAME                          READY   STATUS    RESTARTS   AGE
+acs730-web-66c6c6fdb4-mpwzl   1/1     Running   0          34s
+acs730-web-66c6c6fdb4-qpnfm   1/1     Running   0          34s

@@ -19,15 +19,26 @@ spec:
   template:
     metadata:
       labels:
-        app: web
+        app: acs730-web
     spec:
       containers:
         - name: web
           image: acs730-web:final-practice
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 8000
           envFrom:
             - configMapRef:
                 name: acs730-web-config
@@ -52,3 +63,6 @@ spec:
             limits:
               cpu: 250m
               memory: 256Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}
