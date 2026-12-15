@@ -68,14 +68,31 @@ jobs:
 
       - name: Apply manifests
         run: |
-          kubectl apply -f final-practice/k8s/namespace.yaml
-          kubectl apply -f final-practice/k8s/
+          kubectl apply -f final-practice/k8s/configmap.yaml
+          kubectl apply -f final-practice/k8s/service.yaml
+          CURRENT_IMAGE=$(kubectl -n "$NS" get deployment acs730-web -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || true)
+          kubectl set image --local -f final-practice/k8s/deployment.yaml "web=${CURRENT_IMAGE:-$IMAGE}" -o yaml | kubectl apply -f -namespace.yaml
+          kubectl apply -f final-practice/k8s/configmap.yaml
+          kubectl apply -f final-practice/k8s/service.yaml
+          CURRENT_IMAGE=$(kubectl -n "$NS" get deployment acs730-web -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || true)
+          kubectl set image --local -f final-practice/k8s/deployment.yaml "web=${CURRENT_IMAGE:-$IMAGE}" -o yaml | kubectl apply -f -
 
       - name: Update the Deployment to this commit's image
         run: kubectl -n "$NS" set image deployment/acs730-web "web=$IMAGE"
 
+      - name: Verify rollout
+        id: rollout
+        run: kubectl -n "$NS" rollout status deployment/acs730-web --timeout=120s
+
       - name: Smoke test
-        run: curl -fsS http://localhost:30080/healthz
+        id: smoke
+        run: timeout 30s curl -fsS --retry 30 --retry-all-errors --retry-delay 1 --retry-max-time 30 --max-time 3 http://localhost:30080/healthz
+
+      - name: Rollback on failure
+        if: ${{ failure() && (steps.rollout.outcome == 'failure' || steps.smoke.outcome == 'failure') }}
+        run: |
+          kubectl -n "$NS" rollout undo deployment/acs730-web
+          kubectl -n "$NS" rollout status deployment/acs730-web --timeout=120s
 
       - name: Diagnostics on failure
         if: failure()
